@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Free app",
+    "description": "A practical overview of Wi-Fi, cell signal, data use and battery power.",
+    "price": "",
+    "paymentLink": ""
+  },
+  {
+    "name": "Pro reports",
+    "description": "More detailed reports for keeping your findings organized.",
+    "price": "",
+    "paymentLink": ""
+  },
+  {
+    "name": "Wi-Fi check",
+    "description": "A wireless check for homes and small businesses.",
+    "price": "",
+    "paymentLink": ""
+  },
+  {
+    "name": "Business setup",
+    "description": "Hands-on setup support for business needs.",
+    "price": "",
+    "paymentLink": ""
+  }
+]
