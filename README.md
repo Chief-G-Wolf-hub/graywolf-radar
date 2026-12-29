@@ -40,3 +40,7 @@ Open an [issue](https://github.com/Chief-G-Wolf-hub/graywolf-radar/issues) with 
 SHA-256 of `graywolf-radar.apk`:
 
 `bb5fff3026e0f96e893d02a5105d877ef8efa3768cc2cb9d01bd0e9b1bb2334f`
+
+## Rights
+
+Copyright (c) 2026 Chief Gray-Wolf. All rights reserved. You may download, install and test the app for personal use. This is not open-source software. See [LICENSE](LICENSE).
