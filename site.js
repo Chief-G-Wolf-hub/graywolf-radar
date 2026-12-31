@@ -1,63 +1,88 @@
 const download = document.querySelector('#download');
-if (download) {
-  fetch(download.href, { method: 'HEAD' })
+const downloadStatus = document.querySelector('#download-status');
+if (download && downloadStatus) {
+  downloadStatus.textContent = 'Checking download availability…';
+  fetch(download.href, { method: 'HEAD', cache: 'no-store' })
     .then((response) => {
       if (response.ok) {
         download.hidden = false;
-        document.querySelector('#download-status').hidden = true;
+        downloadStatus.hidden = true;
+      } else if (response.status === 404) {
+        downloadStatus.textContent = 'Coming soon';
+      } else {
+        throw new Error('Download availability check failed');
       }
     })
-    .catch(() => {});
+    .catch(() => {
+      download.hidden = true;
+      downloadStatus.hidden = false;
+      downloadStatus.textContent = 'Unable to check download. Reload to retry.';
+    });
 }
 
 const plans = document.querySelector('#plans');
 if (plans) {
+  plans.textContent = 'Loading plans…';
   fetch('plans.json')
     .then((response) => {
       if (!response.ok) throw new Error('Plans unavailable');
       return response.json();
     })
     .then((items) => {
-      plans.replaceChildren();
-      items.forEach((item, index) => {
+      if (!Array.isArray(items) || items.length === 0) {
+        throw new Error('No plans available');
+      }
+      const cards = items.map((item, index) => {
+        if (!item || typeof item.name !== 'string' || !item.name.trim() ||
+            typeof item.description !== 'string') {
+          throw new Error('Invalid plan');
+        }
         const card = document.createElement('article');
         card.className = 'card plan-card';
         const number = document.createElement('span');
         number.className = 'card-number';
         number.textContent = `0${index + 1} / OPTION`;
         const name = document.createElement('h2');
-        name.textContent = item.name;
+        name.textContent = item.name.trim();
         const description = document.createElement('p');
         description.textContent = item.description;
         const price = document.createElement('strong');
         price.className = 'plan-price';
-        price.textContent = item.price || 'Contact us';
-        const contact = document.createElement('span');
-        contact.className = 'text-link';
-        contact.textContent = 'Contact us';
+        const priceText = typeof item.price === 'string' ? item.price.trim() :
+          (typeof item.price === 'number' && Number.isFinite(item.price) && item.price >= 0
+            ? String(item.price) : '');
+        price.textContent = priceText || 'Contact us';
         card.append(number, name, description, price);
-        if (item.paymentLink) {
+
+        let checkoutUrl = null;
+        if (priceText && typeof item.paymentLink === 'string' && item.paymentLink.trim()) {
           try {
             const url = new URL(item.paymentLink);
-            if (url.protocol === 'https:') {
-              const link = document.createElement('a');
-              link.className = 'text-link';
-              link.href = url.href;
-              link.textContent = 'Get started →';
-              card.append(link);
-            } else if (item.price) {
-              card.append(contact);
+            if (url.protocol === 'https:' && !url.username && !url.password) {
+              checkoutUrl = url.href;
             }
           } catch {
-            if (item.price) card.append(contact);
+            // Keep the contact fallback for incomplete or invalid payment details.
           }
-        } else if (item.price) {
+        }
+        if (checkoutUrl) {
+          const link = document.createElement('a');
+          link.className = 'text-link';
+          link.href = checkoutUrl;
+          link.textContent = 'Get started →';
+          link.setAttribute('aria-label', `Get started: ${name.textContent}`);
+          card.append(link);
+        } else if (priceText) {
+          const contact = document.createElement('span');
+          contact.className = 'text-link';
+          contact.textContent = 'Contact us';
           card.append(contact);
         }
-        plans.append(card);
+        return card;
       });
+      plans.replaceChildren(...cards);
     })
     .catch(() => {
-      plans.textContent = 'Plans are currently unavailable. Please check back later.';
+      plans.textContent = 'Plans are currently unavailable. Please reload to retry.';
     });
 }
