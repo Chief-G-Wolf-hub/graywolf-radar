@@ -6,7 +6,9 @@ if (download && downloadStatus) {
     .then((response) => {
       if (response.ok) {
         download.hidden = false;
-        downloadStatus.hidden = true;
+        downloadStatus.textContent = 'Download available';
+        downloadStatus.hidden = false;
+        downloadStatus.className = 'sr-only';
       } else if (response.status === 404) {
         downloadStatus.textContent = 'Coming soon';
       } else {
@@ -16,6 +18,7 @@ if (download && downloadStatus) {
     .catch(() => {
       download.hidden = true;
       downloadStatus.hidden = false;
+      downloadStatus.className = 'button disabled';
       downloadStatus.textContent = 'Unable to check download. Reload to retry.';
     });
 }
